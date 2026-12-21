@@ -9,12 +9,43 @@
 <body>
   <div class="app-shell">
     <header class="hud">
-      <div class="brand">
-        <span class="badge">G1004</span>
-        <h1>MONSOON INCLINOMETER</h1>
+      <div class="hud-left">
+        <div class="brand">
+          <span class="badge">G1004</span>
+          <h1>MONSOON INCLINOMETER</h1>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box">
+          <span class="stat-label">FLAGS</span>
+          <span class="stat-value" id="hudFlags">0 / 1</span>
+        </div>
+        <div class="stat-box" id="tiltBox">
+          <span class="stat-label">PLUMB TILT</span>
+          <span class="stat-value accent" id="hudTilt">0°</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SLUICES</span>
+          <span class="stat-value" id="hudSluice">0 (3rd=REV)</span>
+        </div>
+        <div class="stat-box" id="timerBox">
+          <span class="stat-label">TIME</span>
+          <span class="stat-value" id="hudTimer">PRACTICE</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value accent" id="hudScore">0</span>
+        </div>
       </div>
     </header>
+
     <main class="stage-wrap">
+      <div class="level-banner">
+        <span class="level-title" id="levelTitle">Level 1: Upper Paddy Terrace</span>
+        <span class="level-hint" id="levelHint">A/D Move • W/Space Jump • Q/E Balance Plumb-Bob • F or Click Sluices!</span>
+      </div>
+
       <div class="canvas-container">
         <canvas id="gameCanvas" width="960" height="580"></canvas>
       </div>
