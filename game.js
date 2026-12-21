@@ -31,8 +31,10 @@
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const rain = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }));
+  let elapsed = 0;
 
   function render(dt) {
+    elapsed += dt;
     for (const r of rain) {
       r.x -= 95 * dt; r.y += 420 * dt;
       if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 80); }
@@ -53,6 +55,28 @@
       ctx.strokeStyle = isConv ? "#38bdf8" : isSwitch ? "#fbbf24" : "#5eead4";
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 6); ctx.fill(); ctx.stroke();
+      if (isConv) {
+        ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 13px Segoe UI, sans-serif"; ctx.textAlign = "center";
+        const sym = plat.dir > 0 ? "▶" : "◀";
+        const offset = ((elapsed * 32 * plat.dir) % 28 + 28) % 28;
+        for (let x = plat.x + 14 + offset; x < plat.x + plat.w - 10; x += 28) ctx.fillText(sym, x, plat.y + 16);
+      }
+    }
+
+    for (const s of LEVELS[0].sluices) {
+      ctx.save(); ctx.translate(s.x, s.y);
+      ctx.fillStyle = "#183329"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-14, -8, 28, 40, 6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(-14, -14); ctx.stroke();
+      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(-14, -14, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    for (const f of LEVELS[0].flags) {
+      ctx.save(); ctx.translate(f.x, f.y);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 34); ctx.lineTo(0, -18); ctx.stroke();
+      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(26, -8); ctx.lineTo(0, 2); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
   }
 
