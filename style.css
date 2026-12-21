@@ -55,6 +55,22 @@ html, body {
   border-radius: 6px;
 }
 .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.05em; color: #fff; }
+
+.level-pills { display: flex; gap: 5px; }
+.level-pill {
+  border: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.level-pill:hover { border-color: var(--cyan); color: #fff; }
+.level-pill.active { background: rgba(74, 222, 128, 0.18); border-color: var(--cyan); color: var(--cyan); }
+.level-pill.cleared { border-color: rgba(251, 191, 36, 0.6); color: var(--amber); }
+
 .hud-stats { display: flex; align-items: center; gap: 8px; }
 .stat-box {
   background: var(--bg-panel-2);
@@ -67,10 +83,28 @@ html, body {
 .stat-label { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.07em; }
 .stat-value { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
 .stat-value.accent { color: var(--cyan); }
+.stat-box.warning { border-color: var(--amber); }
+.stat-box.warning .stat-value { color: var(--amber); }
+.stat-box.danger { border-color: var(--red); animation: pulseRed .7s infinite alternate; }
+.stat-box.danger .stat-value { color: var(--red); }
+
+@keyframes pulseRed {
+  from { box-shadow: 0 0 4px rgba(251, 113, 133, 0.25); }
+  to { box-shadow: 0 0 14px rgba(251, 113, 133, 0.7); }
+}
+
+.hud-actions { display: flex; gap: 7px; }
+.btn { border: none; border-radius: 8px; font-size: 13px; font-weight: 700; padding: 7px 12px; cursor: pointer; }
+.btn-primary { background: linear-gradient(135deg, #4ade80, #22c55e); color: #052010; }
+.btn-secondary { background: var(--bg-panel-2); color: var(--text-main); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--cyan); }
+.btn-icon { background: var(--bg-panel-2); border: 1px solid var(--border); color: #fff; padding: 7px 10px; }
+
 .stage-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .level-banner { display: flex; justify-content: space-between; font-size: 13px; padding: 0 4px; }
 .level-title { font-weight: 700; color: var(--cyan); }
 .level-hint { color: var(--text-muted); }
+
 .canvas-container {
   position: relative;
   flex: 1;
@@ -83,4 +117,50 @@ html, body {
   border-radius: 14px;
   overflow: hidden;
 }
+
 #gameCanvas { max-width: 100%; max-height: 100%; aspect-ratio: 960 / 580; display: block; cursor: pointer; }
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 2px 4px;
+}
+.controls-bar strong { color: #fff; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 20, 15, 0.84);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.overlay.hidden { display: none; }
+
+.modal {
+  width: min(440px, 90%);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+}
+.modal.win { border-color: rgba(74, 222, 128, 0.55); }
+.modal.lose { border-color: rgba(251, 113, 133, 0.55); }
+.modal-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+.modal.win .modal-badge { background: rgba(74, 222, 128, 0.16); color: var(--cyan); }
+.modal.lose .modal-badge { background: rgba(251, 113, 133, 0.16); color: var(--red); }
+.modal h2 { font-size: 24px; margin-bottom: 6px; }
+.modal p { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
+.modal-metrics { display: flex; justify-content: center; gap: 12px; margin-bottom: 18px; }
+.metric-chip { background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; min-width: 96px; }
+.metric-chip span { display: block; font-size: 10px; color: var(--text-muted); }
+.metric-chip strong { font-size: 17px; color: #fff; }
+.modal-actions { display: flex; justify-content: center; gap: 10px; }

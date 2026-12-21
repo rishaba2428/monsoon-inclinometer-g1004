@@ -14,6 +14,7 @@
           <span class="badge">G1004</span>
           <h1>MONSOON INCLINOMETER</h1>
         </div>
+        <div class="level-pills" id="levelPills"></div>
       </div>
 
       <div class="hud-stats">
@@ -38,6 +39,11 @@
           <span class="stat-value accent" id="hudScore">0</span>
         </div>
       </div>
+
+      <div class="hud-actions">
+        <button class="btn btn-icon" id="btnMute" title="Toggle Sound">🔊</button>
+        <button class="btn btn-secondary" id="btnRestart" title="Restart Level (R)">↻ Restart</button>
+      </div>
     </header>
 
     <main class="stage-wrap">
@@ -48,8 +54,28 @@
 
       <div class="canvas-container">
         <canvas id="gameCanvas" width="960" height="580"></canvas>
+
+        <div class="overlay hidden" id="overlay">
+          <div class="modal" id="modalBox">
+            <div class="modal-badge" id="modalBadge">STAGE CLEAR</div>
+            <h2 id="modalTitle">Terraces Graded!</h2>
+            <p id="modalDesc">Plumb-bob balanced across the monsoon sluices.</p>
+            <div class="modal-metrics" id="modalMetrics"></div>
+            <div class="modal-actions" id="modalActions"></div>
+          </div>
+        </div>
       </div>
+
+      <footer class="controls-bar">
+        <span><strong>A/D or ←/→</strong> Move</span>
+        <span><strong>W / ↑ / Space</strong> Jump</span>
+        <span><strong>Q / E</strong> Trim Plumb-Bob</span>
+        <span><strong>F or Click</strong> Activate Sluice (Every 3rd reverses conveyors!)</span>
+        <span><strong>R</strong> Restart</span>
+      </footer>
     </main>
   </div>
+
+  <script src="game.js"></script>
 </body>
 </html>
