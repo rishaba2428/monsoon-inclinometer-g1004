@@ -1,0 +1,70 @@
+:root {
+  --bg-deep: #0b1914;
+  --bg-panel: #132820;
+  --bg-panel-2: #19342a;
+  --border: #2a5444;
+  --text-main: #ecfaf3;
+  --text-muted: #93c4af;
+  --cyan: #4ade80;
+  --amber: #fbbf24;
+  --red: #fb7185;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: radial-gradient(circle at 50% 10%, #17372b 0%, var(--bg-deep) 75%);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.app-shell {
+  height: 100vh;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.brand { display: flex; align-items: center; gap: 8px; }
+.badge {
+  background: rgba(74, 222, 128, 0.14);
+  color: var(--cyan);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+.brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.05em; color: #fff; }
+.stage-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.canvas-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d1d18;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+#gameCanvas { max-width: 100%; max-height: 100%; aspect-ratio: 960 / 580; display: block; cursor: pointer; }
