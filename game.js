@@ -83,6 +83,35 @@
         { x: 880, y: 174, collected: false },
         { x: 865, y: 429, collected: false }
       ]
+    },
+    {
+      id: 4,
+      name: "Level 4: Overflowing Bunds",
+      hint: "65s Countdown • Monsoon runoff surges higher! Time low-water crossings & balance tilt!",
+      timeLimit: 65,
+      runoffBaseY: 525,
+      surgeAmp: 24,
+      spawn: { x: 55, y: 415 },
+      platforms: [
+        { x: 20,  y: 465, w: 135, h: 24, type: "solid", tiltBias: 0 },
+        { x: 190, y: 395, w: 140, h: 22, type: "conveyor", dir: -1, speed: 115, tiltBias: 11 },
+        { x: 365, y: 325, w: 145, h: 22, type: "switchback", tiltBias: 16 },
+        { x: 185, y: 250, w: 145, h: 22, type: "conveyor", dir: 1, speed: 110, tiltBias: -10 },
+        { x: 25,  y: 185, w: 135, h: 22, type: "solid", tiltBias: 0 },
+        // East sluice terrace
+        { x: 555, y: 390, w: 155, h: 22, type: "switchback", tiltBias: -16 },
+        { x: 755, y: 325, w: 175, h: 22, type: "conveyor", dir: 1, speed: 100, tiltBias: 8 }
+      ],
+      sluices: [
+        { x: 80,  y: 432, targetPlat: 2, active: false },
+        { x: 435, y: 292, targetPlat: 5, active: false },
+        { x: 255, y: 217, targetPlat: 2, active: false },
+        { x: 630, y: 357, targetPlat: 5, active: false }
+      ],
+      flags: [
+        { x: 78,  y: 149, collected: false },
+        { x: 880, y: 289, collected: false }
+      ]
     }
   ];
 
