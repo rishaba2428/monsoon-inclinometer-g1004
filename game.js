@@ -175,6 +175,8 @@
   })();
 
   
+  const levelPills = document.getElementById('levelPills');
+  const btnRestart = document.getElementById('btnRestart');
   const hudTimer = document.getElementById('hudTimer');
   const hudScore = document.getElementById('hudScore');
   const hudFlags = document.getElementById('hudFlags');
