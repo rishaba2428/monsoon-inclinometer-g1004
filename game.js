@@ -32,6 +32,7 @@
   const ctx = canvas.getContext("2d");
   const rain = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }));
   let elapsed = 0;
+  const player = { x: 65, y: 440, vx: 0, vy: 0, w: 26, h: 36, onGround: false };
 
   function render(dt) {
     elapsed += dt;
@@ -80,10 +81,12 @@
     }
   }
 
+  function drawPlayer(){ctx.fillStyle='#34d399';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(player.x,player.y,player.w,player.h,6);ctx.fill();ctx.stroke();}
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     render(dt);
+    drawPlayer();
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
