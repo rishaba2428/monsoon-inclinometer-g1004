@@ -175,6 +175,8 @@
   })();
 
   
+  const hudTimer = document.getElementById('hudTimer');
+  const hudScore = document.getElementById('hudScore');
   const hudFlags = document.getElementById('hudFlags');
   const hudTilt = document.getElementById('hudTilt');
   const hudSluice = document.getElementById('hudSluice');
