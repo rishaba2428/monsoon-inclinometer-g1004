@@ -148,6 +148,33 @@
     }
   ];
 
+  // Procedural Web Audio FX
+  const Sound = (() => {
+    let ctx = null, muted = false;
+    function tone(freq, dur, type = "sine", vol = 0.06, slide = null) {
+      if (muted) return;
+      try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") ctx.resume();
+        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur);
+      } catch (e) {}
+    }
+    return {
+      toggle: () => (muted = !muted),
+      jump: () => tone(310, 0.11, "triangle", 0.05, 520),
+      sluice: (rev) => rev ? tone(680, 0.22, "square", 0.06, 360) : tone(480, 0.12, "triangle", 0.06, 620),
+      flag: () => { tone(587, 0.12, "triangle", 0.07); setTimeout(() => tone(880, 0.16, "triangle", 0.07), 80); },
+      spill: () => tone(150, 0.25, "sawtooth", 0.07, 75),
+      win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.2, "triangle", 0.08), i * 80)),
+      lose: () => [320, 240, 170].forEach((f, i) => setTimeout(() => tone(f, 0.2, "sawtooth", 0.06), i * 110))
+    };
+  })();
+
+  
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const rain = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }));
