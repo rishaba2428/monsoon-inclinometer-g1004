@@ -31,7 +31,7 @@
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const rain = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }));
-  let elapsed = 0;
+  let elapsed = 0, tilt = 0;
   const keys = {};
   window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -90,7 +90,7 @@
     }
   }
 
-  function drawPlayer(){ctx.fillStyle='#34d399';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(player.x,player.y,player.w,player.h,6);ctx.fill();ctx.stroke();}
+  function drawPlayer(){const trim=(keys['e']?-1:0)+(keys['q']?1:0);tilt=Math.max(-MAX_TILT,Math.min(MAX_TILT,tilt+trim*1.5));ctx.fillStyle='#34d399';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(player.x,player.y,player.w,player.h,6);ctx.fill();ctx.stroke();}
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
