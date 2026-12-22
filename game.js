@@ -25,6 +25,35 @@
       ],
       sluices: [{ x: 335, y: 392, targetPlat: 1, active: false }],
       flags: [{ x: 855, y: 264, collected: false }]
+    },
+    {
+      id: 2,
+      name: "Level 2: Split-Lane Spillway",
+      hint: "55s Countdown • Dual split-lane flags! Every 3rd sluice activation reverses conveyors!",
+      timeLimit: 55,
+      runoffBaseY: 540,
+      surgeAmp: 10,
+      spawn: { x: 55, y: 440 },
+      platforms: [
+        { x: 20,  y: 485, w: 165, h: 24, type: "solid", tiltBias: 0 },
+        { x: 220, y: 420, w: 165, h: 24, type: "conveyor", dir: -1, speed: 85, tiltBias: 8 },
+        { x: 425, y: 355, w: 155, h: 24, type: "switchback", tiltBias: 13 },
+        // Upper lane
+        { x: 610, y: 280, w: 155, h: 22, type: "conveyor", dir: 1, speed: 95, tiltBias: 7 },
+        { x: 795, y: 215, w: 140, h: 22, type: "solid", tiltBias: 0 },
+        // Lower split lane
+        { x: 625, y: 430, w: 145, h: 22, type: "switchback", tiltBias: -12 },
+        { x: 805, y: 470, w: 130, h: 22, type: "solid", tiltBias: 0 }
+      ],
+      sluices: [
+        { x: 95,  y: 452, targetPlat: 2, active: false },
+        { x: 495, y: 322, targetPlat: 5, active: false },
+        { x: 695, y: 397, targetPlat: 2, active: false }
+      ],
+      flags: [
+        { x: 870, y: 179, collected: false },
+        { x: 870, y: 434, collected: false }
+      ]
     }
   ];
 
