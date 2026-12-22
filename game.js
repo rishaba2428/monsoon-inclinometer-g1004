@@ -32,10 +32,19 @@
   const ctx = canvas.getContext("2d");
   const rain = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }));
   let elapsed = 0;
+  const keys = {};
+  window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   const player = { x: 65, y: 440, vx: 0, vy: 0, w: 26, h: 36, onGround: false };
 
   function render(dt) {
     elapsed += dt;
+    const md=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
+    player.vx=md*MOVE_SPD;
+    if((keys['w']||keys['arrowup']||keys[' '])&&player.onGround){player.vy=JUMP_VEL;player.onGround=false;}
+    player.vy+=GRAVITY*dt;
+    const py=player.y;player.x=Math.max(0,Math.min(W-player.w,player.x+player.vx*dt));player.y+=player.vy*dt;player.onGround=false;
+    if(player.vy>=0){for(const pl of LEVELS[0].platforms){if(player.x+player.w-4>pl.x&&player.x+4<pl.x+pl.w&&py+player.h<=pl.y+8&&player.y+player.h>=pl.y){player.y=pl.y-player.h;player.vy=0;player.onGround=true;break;}}}
     for (const r of rain) {
       r.x -= 95 * dt; r.y += 420 * dt;
       if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 80); }
