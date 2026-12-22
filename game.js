@@ -112,6 +112,39 @@
         { x: 78,  y: 149, collected: false },
         { x: 880, y: 289, collected: false }
       ]
+    },
+    {
+      id: 5,
+      name: "Level 5: Monsoon Crest Mastery",
+      hint: "70s Finale • 3-tier switchbacks, rapid conveyors, surge runoff & dual summit flags!",
+      timeLimit: 70,
+      runoffBaseY: 522,
+      surgeAmp: 26,
+      spawn: { x: 480, y: 420 },
+      platforms: [
+        { x: 405, y: 465, w: 150, h: 24, type: "solid", tiltBias: 0 },
+        // West climb
+        { x: 225, y: 400, w: 145, h: 22, type: "conveyor", dir: 1, speed: 120, tiltBias: -12 },
+        { x: 40,  y: 330, w: 145, h: 22, type: "switchback", tiltBias: 17 },
+        { x: 215, y: 255, w: 145, h: 22, type: "conveyor", dir: -1, speed: 120, tiltBias: 11 },
+        { x: 35,  y: 185, w: 140, h: 22, type: "solid", tiltBias: 0 },
+        // East climb
+        { x: 590, y: 400, w: 145, h: 22, type: "conveyor", dir: -1, speed: 120, tiltBias: 12 },
+        { x: 775, y: 330, w: 145, h: 22, type: "switchback", tiltBias: -17 },
+        { x: 600, y: 255, w: 145, h: 22, type: "conveyor", dir: 1, speed: 120, tiltBias: -11 },
+        { x: 785, y: 185, w: 140, h: 22, type: "solid", tiltBias: 0 }
+      ],
+      sluices: [
+        { x: 480, y: 432, targetPlat: 2, active: false },
+        { x: 110, y: 297, targetPlat: 6, active: false },
+        { x: 845, y: 297, targetPlat: 2, active: false },
+        { x: 285, y: 222, targetPlat: 6, active: false },
+        { x: 670, y: 222, targetPlat: 2, active: false }
+      ],
+      flags: [
+        { x: 90,  y: 149, collected: false },
+        { x: 870, y: 149, collected: false }
+      ]
     }
   ];
 
