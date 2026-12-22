@@ -175,6 +175,9 @@
   })();
 
   
+  const hudFlags = document.getElementById('hudFlags');
+  const hudTilt = document.getElementById('hudTilt');
+  const hudSluice = document.getElementById('hudSluice');
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const rain = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }));
