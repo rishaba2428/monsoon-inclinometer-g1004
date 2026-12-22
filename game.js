@@ -8,6 +8,8 @@
   const MOVE_SPD = 255;
   const MAX_TILT = 38;
 
+  // 5 Progressive Paddy-Sluice Platformer Levels
+  // Every vertical jump step <= 85px and horizontal gap <= 145px (guaranteed reachable!)
   const LEVELS = [
     {
       id: 1,
@@ -23,8 +25,12 @@
         { x: 470, y: 365, w: 175, h: 24, type: "conveyor", dir: 1, speed: 65, tiltBias: 4 },
         { x: 690, y: 300, w: 220, h: 24, type: "solid", tiltBias: 0 }
       ],
-      sluices: [{ x: 335, y: 392, targetPlat: 1, active: false }],
-      flags: [{ x: 855, y: 264, collected: false }]
+      sluices: [
+        { x: 335, y: 392, targetPlat: 1, active: false }
+      ],
+      flags: [
+        { x: 855, y: 264, collected: false }
+      ]
     },
     {
       id: 2,
@@ -174,84 +180,513 @@
     };
   })();
 
-  
-  const levelPills = document.getElementById('levelPills');
-  const btnRestart = document.getElementById('btnRestart');
-  const hudTimer = document.getElementById('hudTimer');
-  const hudScore = document.getElementById('hudScore');
-  const hudFlags = document.getElementById('hudFlags');
-  const hudTilt = document.getElementById('hudTilt');
-  const hudSluice = document.getElementById('hudSluice');
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
-  const rain = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }));
-  let elapsed = 0, tilt = 0, activations = 0, revBanner = 0, spills = 0, score = 0;
-  const keys = {};
-  window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
-  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-  const player = { x: 65, y: 440, vx: 0, vy: 0, w: 26, h: 36, onGround: false };
+  const hudFlags = document.getElementById("hudFlags");
+  const hudTilt = document.getElementById("hudTilt");
+  const tiltBox = document.getElementById("tiltBox");
+  const hudSluice = document.getElementById("hudSluice");
+  const hudTimer = document.getElementById("hudTimer");
+  const timerBox = document.getElementById("timerBox");
+  const hudScore = document.getElementById("hudScore");
+  const levelTitle = document.getElementById("levelTitle");
+  const levelHint = document.getElementById("levelHint");
+  const levelPills = document.getElementById("levelPills");
+  const overlay = document.getElementById("overlay");
+  const modalBox = document.getElementById("modalBox");
+  const modalBadge = document.getElementById("modalBadge");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalMetrics = document.getElementById("modalMetrics");
+  const modalActions = document.getElementById("modalActions");
+  const btnRestart = document.getElementById("btnRestart");
+  const btnMute = document.getElementById("btnMute");
 
-  function render(dt) {
-    elapsed += dt;
-    const md=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
-    player.vx=md*MOVE_SPD;
-    if((keys['w']||keys['arrowup']||keys[' '])&&player.onGround){player.vy=JUMP_VEL;player.onGround=false;}
-    player.vy+=GRAVITY*dt;
-    const py=player.y;player.x=Math.max(0,Math.min(W-player.w,player.x+player.vx*dt));player.y+=player.vy*dt;player.onGround=false;
-    if(player.vy>=0){for(const pl of LEVELS[0].platforms){if(player.x+player.w-4>pl.x&&player.x+4<pl.x+pl.w&&py+player.h<=pl.y+8&&player.y+player.h>=pl.y){player.y=pl.y-player.h;player.vy=0;player.onGround=true;break;}}}
-    for (const r of rain) {
-      r.x -= 95 * dt; r.y += 420 * dt;
+  const keys = {};
+  const state = {
+    levelIdx: 0,
+    status: "playing",
+    totalScore: 0,
+    cleared: new Set(),
+    elapsed: 0,
+    timeLeft: 0,
+    activations: 0,
+    revBanner: 0,
+    spills: 0,
+    player: { x: 65, y: 440, vx: 0, vy: 0, w: 26, h: 36, onGround: false, onPlat: null },
+    tilt: 0,
+    platforms: [],
+    sluices: [],
+    flags: [],
+    rain: Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 10 + Math.random() * 14 }))
+  };
+
+  function buildPills() {
+    levelPills.innerHTML = "";
+    LEVELS.forEach((l, i) => {
+      const b = document.createElement("button");
+      b.className = "level-pill" + (i === state.levelIdx ? " active" : "") + (state.cleared.has(l.id) ? " cleared" : "");
+      b.textContent = `L${l.id}`;
+      b.title = l.name;
+      b.onclick = () => loadLevel(i);
+      levelPills.appendChild(b);
+    });
+  }
+
+  function resetPlayerToSpawn() {
+    const def = LEVELS[state.levelIdx];
+    state.player = { x: def.spawn.x, y: def.spawn.y, vx: 0, vy: 0, w: 26, h: 36, onGround: false, onPlat: null };
+    state.tilt = 0;
+  }
+
+  function loadLevel(idx) {
+    state.levelIdx = idx;
+    const def = LEVELS[idx];
+    state.status = "playing";
+    state.elapsed = 0;
+    state.timeLeft = def.timeLimit;
+    state.activations = 0;
+    state.revBanner = 0;
+    state.spills = 0;
+    state.platforms = def.platforms.map((p) => ({ ...p, graded: false }));
+    state.sluices = def.sluices.map((s) => ({ ...s, active: false }));
+    state.flags = def.flags.map((f) => ({ ...f, collected: false }));
+    resetPlayerToSpawn();
+
+    levelTitle.textContent = def.name;
+    levelHint.textContent = def.hint;
+    overlay.classList.add("hidden");
+    buildPills();
+    syncHud();
+  }
+
+  function formatTime(s) {
+    const c = Math.max(0, Math.ceil(s));
+    return `${String(Math.floor(c / 60)).padStart(2, "0")}:${String(c % 60).padStart(2, "0")}`;
+  }
+
+  function syncHud() {
+    const def = LEVELS[state.levelIdx];
+    const got = state.flags.filter((f) => f.collected).length;
+    hudFlags.textContent = `${got} / ${state.flags.length}`;
+    hudTilt.textContent = `${Math.round(state.tilt)}°`;
+    hudSluice.textContent = `${state.activations} (${3 - (state.activations % 3)}→REV)`;
+    hudScore.textContent = String(state.totalScore);
+
+    tiltBox.classList.remove("warning", "danger");
+    if (Math.abs(state.tilt) >= 28) tiltBox.classList.add("danger");
+    else if (Math.abs(state.tilt) >= 18) tiltBox.classList.add("warning");
+
+    timerBox.classList.remove("warning", "danger");
+    if (def.timeLimit === 0) hudTimer.textContent = "PRACTICE";
+    else {
+      hudTimer.textContent = formatTime(state.timeLeft);
+      if (state.timeLeft <= 10) timerBox.classList.add("danger");
+      else if (state.timeLeft <= 20) timerBox.classList.add("warning");
+    }
+  }
+
+  function activateSluice(s) {
+    if (state.status !== "playing") return;
+    s.active = !s.active;
+    const plat = state.platforms[s.targetPlat];
+    if (plat) plat.graded = !plat.graded;
+    state.activations++;
+    const reversed = state.activations % 3 === 0;
+    if (reversed) {
+      for (const p of state.platforms) {
+        if (p.type === "conveyor") p.dir *= -1;
+      }
+      state.revBanner = 2.0;
+    }
+    Sound.sluice(reversed);
+    syncHud();
+  }
+
+  function triggerNearbySluice() {
+    const p = state.player;
+    const pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
+    for (const s of state.sluices) {
+      if (Math.hypot(pcx - s.x, pcy - s.y) < 55) {
+        activateSluice(s);
+        return;
+      }
+    }
+  }
+
+  function triggerWin() {
+    state.status = "won";
+    const def = LEVELS[state.levelIdx];
+    const isFinal = state.levelIdx === LEVELS.length - 1;
+    const base = 500 + def.id * 150;
+    const timeBonus = def.timeLimit > 0 ? Math.round(state.timeLeft * 12) : Math.max(80, 260 - Math.round(state.elapsed * 3));
+    const cleanBonus = Math.max(0, 200 - state.spills * 40);
+    const pts = base + timeBonus + cleanBonus;
+
+    if (!state.cleared.has(def.id)) {
+      state.totalScore += pts;
+      state.cleared.add(def.id);
+    } else {
+      state.totalScore += Math.round(pts * 0.25);
+    }
+    syncHud();
+    buildPills();
+    Sound.win();
+
+    modalBox.className = "modal win";
+    modalBadge.textContent = isFinal ? "ALL 5 TERRACES GRADED" : `LEVEL ${def.id} CLEAR`;
+    modalTitle.textContent = isFinal ? "Monsoon Crest Mastered!" : "Terraces Graded!";
+    modalDesc.textContent = isFinal ? "All 5 hillside paddy sluices balanced without losing the plumb-bob!" : "All terrace flags secured safely above the monsoon runoff.";
+    modalMetrics.innerHTML = `
+      <div class="metric-chip"><span>SCORE</span><strong>+${pts}</strong></div>
+      <div class="metric-chip"><span>SLUICES</span><strong>${state.activations}</strong></div>
+      <div class="metric-chip"><span>SPILLS</span><strong>${state.spills}</strong></div>
+    `;
+    modalActions.innerHTML = "";
+    const rep = document.createElement("button");
+    rep.className = "btn btn-secondary";
+    rep.textContent = "Replay";
+    rep.onclick = () => loadLevel(state.levelIdx);
+    modalActions.appendChild(rep);
+
+    if (!isFinal) {
+      const nxt = document.createElement("button");
+      nxt.className = "btn btn-primary";
+      nxt.textContent = `Next: Level ${def.id + 1} →`;
+      nxt.onclick = () => loadLevel(state.levelIdx + 1);
+      modalActions.appendChild(nxt);
+    } else {
+      const all = document.createElement("button");
+      all.className = "btn btn-primary";
+      all.textContent = "Play Again from L1";
+      all.onclick = () => { state.totalScore = 0; state.cleared.clear(); loadLevel(0); };
+      modalActions.appendChild(all);
+    }
+    overlay.classList.remove("hidden");
+  }
+
+  function triggerLose(reason) {
+    state.status = "lost";
+    syncHud();
+    Sound.lose();
+    modalBox.className = "modal lose";
+    modalBadge.textContent = "STAGE FAILED";
+    modalTitle.textContent = "Monsoon Surge!";
+    modalDesc.textContent = reason;
+    modalMetrics.innerHTML = `
+      <div class="metric-chip"><span>FLAGS</span><strong>${state.flags.filter((f) => f.collected).length} / ${state.flags.length}</strong></div>
+      <div class="metric-chip"><span>SPILLS</span><strong>${state.spills}</strong></div>
+    `;
+    modalActions.innerHTML = "";
+    const ret = document.createElement("button");
+    ret.className = "btn btn-primary";
+    ret.textContent = "↻ Retry Level";
+    ret.onclick = () => loadLevel(state.levelIdx);
+    modalActions.appendChild(ret);
+    overlay.classList.remove("hidden");
+  }
+
+  function runoffY() {
+    const def = LEVELS[state.levelIdx];
+    return def.runoffBaseY - Math.sin(state.elapsed * 1.4) * def.surgeAmp;
+  }
+
+  function update(dt) {
+    // Animate rain
+    for (const r of state.rain) {
+      r.x -= 95 * dt;
+      r.y += 420 * dt;
       if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 80); }
       if (r.x < -20) r.x = W + 20;
     }
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#0e221b"); grad.addColorStop(1, "#163529");
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(18, 50, 38, 0.7)";
-    ctx.beginPath(); ctx.moveTo(0, 360); ctx.lineTo(180, 210); ctx.lineTo(390, 320); ctx.lineTo(640, 175); ctx.lineTo(960, 300); ctx.lineTo(960, H); ctx.lineTo(0, H); ctx.fill();
-    ctx.strokeStyle = "rgba(148, 210, 255, 0.22)"; ctx.lineWidth = 1.2; ctx.beginPath();
-    for (const r of rain) { ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 4, r.y + r.len); }
-    ctx.stroke();
 
-    for (const plat of LEVELS[0].platforms) {
-      const isConv = plat.type === "conveyor", isSwitch = plat.type === "switchback";
-      ctx.fillStyle = isConv ? "#1e3a4c" : isSwitch ? "#5a3d24" : "#284d3c";
-      ctx.strokeStyle = isConv ? "#38bdf8" : isSwitch ? "#fbbf24" : "#5eead4";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 6); ctx.fill(); ctx.stroke();
-      if (isConv) {
-        ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 13px Segoe UI, sans-serif"; ctx.textAlign = "center";
-        const sym = plat.dir > 0 ? "▶" : "◀";
-        const offset = ((elapsed * 32 * plat.dir) % 28 + 28) % 28;
-        for (let x = plat.x + 14 + offset; x < plat.x + plat.w - 10; x += 28) ctx.fillText(sym, x, plat.y + 16);
+    if (state.status !== "playing") return;
+    const def = LEVELS[state.levelIdx];
+    state.elapsed += dt;
+    if (state.revBanner > 0) state.revBanner = Math.max(0, state.revBanner - dt);
+
+    if (def.timeLimit > 0) {
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) { state.timeLeft = 0; triggerLose("Countdown expired before grading all terrace flags."); return; }
+    }
+
+    const p = state.player;
+    const moveDir = (keys["d"] || keys["arrowright"] ? 1 : 0) - (keys["a"] || keys["arrowleft"] ? 1 : 0);
+    p.vx = moveDir * MOVE_SPD;
+
+    // Conveyor push when standing on conveyor platform
+    if (p.onGround && p.onPlat && p.onPlat.type === "conveyor") {
+      p.vx += p.onPlat.dir * p.onPlat.speed;
+    }
+
+    if ((keys["w"] || keys["arrowup"] || keys[" "]) && p.onGround) {
+      p.vy = JUMP_VEL;
+      p.onGround = false;
+      p.onPlat = null;
+      Sound.jump();
+    }
+
+    p.vy += GRAVITY * dt;
+    const prevY = p.y;
+    p.x = Math.max(0, Math.min(W - p.w, p.x + p.vx * dt));
+    p.y += p.vy * dt;
+
+    // Platform top-edge collision
+    p.onGround = false;
+    p.onPlat = null;
+    if (p.vy >= 0) {
+      for (const plat of state.platforms) {
+        if (p.x + p.w - 4 > plat.x && p.x + 4 < plat.x + plat.w) {
+          if (prevY + p.h <= plat.y + 8 && p.y + p.h >= plat.y) {
+            p.y = plat.y - p.h;
+            p.vy = 0;
+            p.onGround = true;
+            p.onPlat = plat;
+            break;
+          }
+        }
       }
     }
 
-    for (const s of LEVELS[0].sluices) {
-      ctx.save(); ctx.translate(s.x, s.y);
-      ctx.fillStyle = "#183329"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.roundRect(-14, -8, 28, 40, 6); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(-14, -14); ctx.stroke();
-      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(-14, -14, 5, 0, Math.PI * 2); ctx.fill();
+    // Plumb-bob tilt physics: switchback/ungraded platforms & movement induce tilt; Q/E trims it!
+    const trim = (keys["e"] ? -1 : 0) + (keys["q"] ? 1 : 0);
+    const platBias = p.onPlat ? (p.onPlat.graded ? p.onPlat.tiltBias * 0.25 : p.onPlat.tiltBias) : 0;
+    const gust = def.id >= 4 ? Math.sin(state.elapsed * 2.1) * 5 : 0;
+    state.tilt += (platBias + moveDir * 5 + gust) * dt + trim * 58 * dt;
+    if (trim === 0 && Math.abs(platBias) < 1) {
+      state.tilt *= Math.pow(0.45, dt);
+    }
+
+    if (Math.abs(state.tilt) >= MAX_TILT) {
+      state.spills++;
+      Sound.spill();
+      resetPlayerToSpawn();
+    }
+
+    // Monsoon runoff hazard check
+    if (p.y + p.h >= runoffY()) {
+      state.spills++;
+      Sound.spill();
+      if (def.timeLimit > 0) {
+        state.timeLeft = Math.max(0, state.timeLeft - 4);
+        if (state.timeLeft <= 0) { triggerLose("Swept into overflowing monsoon runoff!"); return; }
+      }
+      resetPlayerToSpawn();
+    }
+
+    // Flag collection
+    const pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
+    for (const f of state.flags) {
+      if (!f.collected && Math.hypot(pcx - f.x, pcy - f.y) < 32) {
+        f.collected = true;
+        Sound.flag();
+      }
+    }
+    if (state.flags.every((f) => f.collected)) {
+      triggerWin();
+      return;
+    }
+
+    syncHud();
+  }
+
+  function render() {
+    const def = LEVELS[state.levelIdx];
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#0e221b");
+    grad.addColorStop(1, "#163529");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Distant hillside silhouettes
+    ctx.fillStyle = "rgba(18, 50, 38, 0.7)";
+    ctx.beginPath();
+    ctx.moveTo(0, 360); ctx.lineTo(180, 210); ctx.lineTo(390, 320); ctx.lineTo(640, 175); ctx.lineTo(960, 300); ctx.lineTo(960, H); ctx.lineTo(0, H);
+    ctx.fill();
+
+    // Monsoon rain streaks
+    ctx.strokeStyle = "rgba(148, 210, 255, 0.22)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (const r of state.rain) {
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x - 4, r.y + r.len);
+    }
+    ctx.stroke();
+
+    // Terrace platforms
+    for (const plat of state.platforms) {
+      const isConv = plat.type === "conveyor";
+      const isSwitch = plat.type === "switchback";
+      ctx.fillStyle = isConv ? "#1e3a4c" : isSwitch ? (plat.graded ? "#285842" : "#5a3d24") : "#284d3c";
+      ctx.strokeStyle = isConv ? "#38bdf8" : isSwitch ? (plat.graded ? "#4ade80" : "#fbbf24") : "#5eead4";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Conveyor direction chevrons
+      if (isConv) {
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "bold 13px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        const sym = plat.dir > 0 ? "▶" : "◀";
+        const offset = ((state.elapsed * 32 * plat.dir) % 28 + 28) % 28;
+        for (let x = plat.x + 14 + offset; x < plat.x + plat.w - 10; x += 28) {
+          ctx.fillText(sym, x, plat.y + 16);
+        }
+      }
+    }
+
+    // Sluice valve levers
+    for (const s of state.sluices) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.fillStyle = "#183329";
+      ctx.strokeStyle = s.active ? "#4ade80" : "#fbbf24";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-14, -8, 28, 40, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lever arm
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.lineTo(s.active ? 14 : -14, -14);
+      ctx.stroke();
+
+      ctx.fillStyle = s.active ? "#4ade80" : "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(s.active ? 14 : -14, -14, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#d1fae5";
+      ctx.font = "bold 10px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("SLUICE [F]", 0, -24);
       ctx.restore();
     }
 
-    for (const f of LEVELS[0].flags) {
-      ctx.save(); ctx.translate(f.x, f.y);
-      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 34); ctx.lineTo(0, -18); ctx.stroke();
-      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(26, -8); ctx.lineTo(0, 2); ctx.closePath(); ctx.fill();
+    // Goal Flags
+    for (const f of state.flags) {
+      if (f.collected) continue;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 34);
+      ctx.lineTo(0, -18);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(26, -8);
+      ctx.lineTo(0, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Player & Plumb-Bob Inclinometer Indicator
+    const p = state.player;
+    ctx.save();
+    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+    ctx.fillStyle = "#34d399";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Plumb-bob gauge above player head
+    ctx.save();
+    ctx.translate(0, -34);
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+    ctx.rotate((state.tilt * Math.PI) / 180);
+    ctx.strokeStyle = Math.abs(state.tilt) > 25 ? "#fb7185" : "#fbbf24";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(0, 14);
+    ctx.stroke();
+    ctx.fillStyle = Math.abs(state.tilt) > 25 ? "#fb7185" : "#fbbf24";
+    ctx.beginPath();
+    ctx.arc(0, 14, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // Monsoon Runoff Water Level
+    const ry = runoffY();
+    ctx.fillStyle = "rgba(24, 119, 165, 0.72)";
+    ctx.fillRect(0, ry, W, H - ry);
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 24) {
+      const wy = ry + Math.sin(x * 0.04 + state.elapsed * 5) * 4;
+      if (x === 0) ctx.moveTo(x, wy);
+      else ctx.lineTo(x, wy);
+    }
+    ctx.stroke();
+
+    // Reversal Banner on every 3rd sluice activation
+    if (state.revBanner > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(251, 191, 36, ${Math.min(1, state.revBanner)})`;
+      ctx.font = "800 22px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⚡ 3rd SLUICE CYCLE — CONVEYORS REVERSED!", W / 2, 42);
       ctx.restore();
     }
   }
 
-  function runoffY(){return LEVELS[0].runoffBaseY - Math.sin(elapsed*1.4)*LEVELS[0].surgeAmp;}
-  function drawPlayer(){const trim=(keys['e']?-1:0)+(keys['q']?1:0);tilt=Math.max(-MAX_TILT,Math.min(MAX_TILT,tilt+trim*1.5));ctx.fillStyle='#34d399';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(player.x,player.y,player.w,player.h,6);ctx.fill();ctx.stroke();}
+  canvas.addEventListener("click", (e) => {
+    if (state.status !== "playing") return;
+    const r = canvas.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * (W / r.width);
+    const my = (e.clientY - r.top) * (H / r.height);
+    for (const s of state.sluices) {
+      if (Math.hypot(mx - s.x, my - s.y) < 36) {
+        activateSluice(s);
+        return;
+      }
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
+    if (!e.repeat && (k === "f" || k === "enter")) triggerNearbySluice();
+    if (k === "r") loadLevel(state.levelIdx);
+    keys[k] = true;
+  });
+  window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+
+  btnRestart.onclick = () => loadLevel(state.levelIdx);
+  btnMute.onclick = () => { btnMute.textContent = Sound.toggle() ? "🔇" : "🔊"; };
+
   let last = performance.now();
   function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    render(dt);
-    drawPlayer();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    render();
     requestAnimationFrame(loop);
   }
+
+  loadLevel(0);
   requestAnimationFrame(loop);
 })();
