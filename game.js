@@ -90,6 +90,7 @@
     }
   }
 
+  function runoffY(){return LEVELS[0].runoffBaseY - Math.sin(elapsed*1.4)*LEVELS[0].surgeAmp;}
   function drawPlayer(){const trim=(keys['e']?-1:0)+(keys['q']?1:0);tilt=Math.max(-MAX_TILT,Math.min(MAX_TILT,tilt+trim*1.5));ctx.fillStyle='#34d399';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(player.x,player.y,player.w,player.h,6);ctx.fill();ctx.stroke();}
   let last = performance.now();
   function loop(now) {
