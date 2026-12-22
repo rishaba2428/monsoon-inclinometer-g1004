@@ -54,6 +54,35 @@
         { x: 870, y: 179, collected: false },
         { x: 870, y: 434, collected: false }
       ]
+    },
+    {
+      id: 3,
+      name: "Level 3: Steep Switchback Weir",
+      hint: "60s Countdown • Grade steep terraces with Sluice levers before reaching both weir flags!",
+      timeLimit: 60,
+      runoffBaseY: 536,
+      surgeAmp: 14,
+      spawn: { x: 55, y: 440 },
+      platforms: [
+        { x: 20,  y: 485, w: 145, h: 24, type: "solid", tiltBias: 0 },
+        { x: 195, y: 415, w: 145, h: 22, type: "switchback", tiltBias: 15 },
+        { x: 375, y: 345, w: 160, h: 22, type: "conveyor", dir: -1, speed: 105, tiltBias: 8 },
+        { x: 575, y: 275, w: 145, h: 22, type: "switchback", tiltBias: -15 },
+        { x: 760, y: 210, w: 170, h: 22, type: "solid", tiltBias: 0 },
+        // Lower East terrace
+        { x: 575, y: 425, w: 165, h: 22, type: "conveyor", dir: 1, speed: 105, tiltBias: 9 },
+        { x: 780, y: 465, w: 155, h: 22, type: "solid", tiltBias: 0 }
+      ],
+      sluices: [
+        { x: 85,  y: 452, targetPlat: 1, active: false },
+        { x: 265, y: 382, targetPlat: 3, active: false },
+        { x: 455, y: 312, targetPlat: 1, active: false },
+        { x: 650, y: 392, targetPlat: 3, active: false }
+      ],
+      flags: [
+        { x: 880, y: 174, collected: false },
+        { x: 865, y: 429, collected: false }
+      ]
     }
   ];
 
